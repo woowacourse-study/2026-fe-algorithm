@@ -1,0 +1,140 @@
+"""Read a public problem page without installing packages."""
+
+import argparse
+import json
+import re
+import subprocess
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+
+SECTION_IDS = {
+    "problem_title": "title",
+    "problem_description": "statement",
+    "problem_input": "input",
+    "problem_output": "output",
+    "problem_limit": "limits",
+}
+LINE_BREAKS = {"br", "h5", "h6", "li", "p", "pre", "tr"}
+
+
+def problem_reference(url):
+    address = urlsplit(url)
+    if address.scheme not in {"http", "https"} or address.netloc != address.hostname:
+        raise ValueError("문제 페이지의 HTTP 또는 HTTPS 주소를 입력해 주세요.")
+
+    if address.hostname in {"school.programmers.co.kr", "programmers.co.kr"}:
+        match = re.fullmatch(r"/learn/courses/([1-9][0-9]*)/lessons/([1-9][0-9]*)/?", address.path)
+        if match:
+            course_id, problem_id = match.groups()
+            return {
+                "platform": "programmers",
+                "id": problem_id,
+                "url": f"https://school.programmers.co.kr/learn/courses/{course_id}/lessons/{problem_id}",
+            }
+
+    if address.hostname in {"acmicpc.net", "www.acmicpc.net"}:
+        match = re.fullmatch(r"/problem/([1-9][0-9]*)/?", address.path)
+        if match:
+            problem_id = match[1]
+            return {
+                "platform": "baekjoon",
+                "id": problem_id,
+                "url": f"https://acmicpc.net/problem/{problem_id}",
+            }
+
+    raise ValueError("프로그래머스 또는 백준의 개별 문제 주소를 입력해 주세요.")
+
+
+class ProblemPage(HTMLParser):
+    def __init__(self, platform, problem_id):
+        super().__init__()
+        self.platform = platform
+        self.problem_id = problem_id
+        self.sections = {}
+        self.section = None
+
+    def handle_starttag(self, tag, attributes):
+        if self.section is not None:
+            if tag == self.container:
+                self.depth += 1
+            if tag == "br":
+                self.parts.append("\n")
+            return
+
+        attrs = dict(attributes)
+        if self.platform == "programmers":
+            title = attrs.get("data-lesson-title")
+            if title and attrs.get("data-lesson-id") == self.problem_id:
+                self.sections["title"] = title.strip()
+            if tag == "div" and "guide-section-description" in (attrs.get("class") or "").split():
+                self.start_section("statement", tag)
+        else:
+            element_id = attrs.get("id") or ""
+            if element_id in SECTION_IDS:
+                self.start_section(SECTION_IDS[element_id], tag)
+            elif tag == "pre" and re.fullmatch(r"sample-(input|output)-[0-9]+", element_id):
+                self.start_section(element_id, tag)
+
+    def start_section(self, section, container):
+        self.section = section
+        self.container = container
+        self.depth = 1
+        self.parts = []
+
+    def handle_data(self, data):
+        if self.section is not None:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if self.section is None:
+            return
+        if tag in LINE_BREAKS:
+            self.parts.append("\n")
+        if tag in {"td", "th"}:
+            self.parts.append("\t")
+        if tag == self.container:
+            self.depth -= 1
+            if self.depth == 0:
+                self.sections[self.section] = "".join(self.parts).strip()
+                self.section = None
+
+
+def read_problem(reference):
+    result = subprocess.run(
+        ["curl", "-q", "--fail", "--silent", "--show-error", "--max-time", "15",
+         "--max-filesize", "2000000", "--proto", "=https", reference["url"]],
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    )
+    page = ProblemPage(reference["platform"], reference["id"])
+    page.feed(result.stdout)
+    page.close()
+    if not all(page.sections.get(key) for key in ("title", "statement")):
+        raise ValueError("페이지에서 문제 제목과 설명을 확인하지 못했습니다.")
+    return page.sections
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("url", help="프로그래머스 또는 백준 문제 주소")
+    args = parser.parse_args()
+    try:
+        reference = problem_reference(args.url)
+    except ValueError as error:
+        parser.error(str(error))
+
+    try:
+        problem = {**reference, **read_problem(reference)}
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        message = getattr(error, "stderr", None) or str(error)
+        print(json.dumps({**reference, "error": message.strip()}, ensure_ascii=False))
+        return 1
+
+    print(json.dumps(problem, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

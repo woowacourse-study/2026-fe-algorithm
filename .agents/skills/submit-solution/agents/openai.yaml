@@ -1,0 +1,4 @@
+interface:
+  display_name: "알고리즘 풀이 제출"
+  short_description: "문제 링크로 JavaScript 풀이와 노트를 검증해 PR로 제출합니다"
+  default_prompt: "$submit-solution에 문제 주소를 넘겨 풀이 코드와 노트를 PR로 제출해 주세요."
