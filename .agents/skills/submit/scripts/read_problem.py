@@ -8,6 +8,10 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 
+NUMBER_URLS = {
+    "pgs": "https://school.programmers.co.kr/learn/courses/30/lessons/{number}",
+    "boj": "https://acmicpc.net/problem/{number}",
+}
 SECTION_IDS = {
     "problem_title": "title",
     "problem_description": "statement",
@@ -30,6 +34,7 @@ def problem_reference(url):
             return {
                 "platform": "programmers",
                 "id": problem_id,
+                "key": f"pgs-{problem_id}",
                 "url": f"https://school.programmers.co.kr/learn/courses/{course_id}/lessons/{problem_id}",
             }
 
@@ -40,6 +45,7 @@ def problem_reference(url):
             return {
                 "platform": "baekjoon",
                 "id": problem_id,
+                "key": f"boj-{problem_id}",
                 "url": f"https://acmicpc.net/problem/{problem_id}",
             }
 
@@ -118,10 +124,18 @@ def read_problem(reference):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url", help="프로그래머스 또는 백준 문제 주소")
+    parser.add_argument("source", help="문제 주소 또는 플랫폼 약어(pgs, boj)")
+    parser.add_argument("number", nargs="?", help="플랫폼 약어와 함께 입력할 공식 문제 번호")
     args = parser.parse_args()
+    url = args.source
+    if args.number is not None:
+        template = NUMBER_URLS.get(args.source.lower())
+        if template is None or not re.fullmatch(r"[1-9][0-9]*", args.number):
+            parser.error("문제 주소 또는 플랫폼 약어(pgs, boj)와 문제 번호를 입력해 주세요.")
+        url = template.format(number=args.number)
+
     try:
-        reference = problem_reference(args.url)
+        reference = problem_reference(url)
     except ValueError as error:
         parser.error(str(error))
 
