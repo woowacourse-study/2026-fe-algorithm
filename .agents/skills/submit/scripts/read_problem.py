@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import subprocess
+import unicodedata
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
@@ -50,6 +51,25 @@ def problem_reference(url):
             }
 
     raise ValueError("프로그래머스 또는 백준의 개별 문제 주소를 입력해 주세요.")
+
+
+def problem_folder(key, title):
+    normalized = unicodedata.normalize("NFKC", title).lower()
+    slug = re.sub(r"[\W_]+", "-", normalized.replace("+", "-plus-")).strip("-")
+    if not slug:
+        slug = "-".join(
+            unicodedata.name(char, f"u{ord(char):04x}").lower().replace(" ", "-")
+            for char in normalized
+            if not char.isspace()
+        )
+
+    # Keep the entire folder name within common filesystem limits.
+    prefix = f"{key}-"
+    title_limit = max(0, 255 - len(prefix))
+    slug = slug.encode("utf-8")[:title_limit].decode("utf-8", errors="ignore").rstrip("-")
+    if not slug:
+        raise ValueError("문제 제목으로 폴더 이름을 만들 수 없습니다.")
+    return prefix + slug
 
 
 class ProblemPage(HTMLParser):
@@ -126,6 +146,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", help="문제 주소 또는 플랫폼 약어(pgs, boj)")
     parser.add_argument("number", nargs="?", help="플랫폼 약어와 함께 입력할 공식 문제 번호")
+    parser.add_argument("--title", help="이미 확인한 공식 제목으로 조회 없이 폴더 이름 계산")
     args = parser.parse_args()
     url = args.source
     if args.number is not None:
@@ -139,12 +160,20 @@ def main():
     except ValueError as error:
         parser.error(str(error))
 
+    if args.title is not None:
+        problem = {**reference, "title": args.title.strip()}
+    else:
+        try:
+            problem = {**reference, **read_problem(reference)}
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            message = getattr(error, "stderr", None) or str(error)
+            print(json.dumps({**reference, "error": message.strip()}, ensure_ascii=False))
+            return 1
+
     try:
-        problem = {**reference, **read_problem(reference)}
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        message = getattr(error, "stderr", None) or str(error)
-        print(json.dumps({**reference, "error": message.strip()}, ensure_ascii=False))
-        return 1
+        problem["folder"] = problem_folder(problem["key"], problem["title"])
+    except ValueError as error:
+        parser.error(str(error))
 
     print(json.dumps(problem, ensure_ascii=False, indent=2))
     return 0
