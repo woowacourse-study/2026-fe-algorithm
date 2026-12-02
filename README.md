@@ -8,7 +8,9 @@ JavaScript로 알고리즘 문제를 풀며 코딩 테스트를 준비합니다.
 
 | 이름 | GitHub | 풀이 폴더 |
 | --- | --- | --- |
-| 유월 | [@vlmbuyd](https://github.com/vlmbuyd) | [`yuwol`](solutions/yuwol/) |
+| 유월 | <a href="https://github.com/vlmbuyd"><img src="https://avatars.githubusercontent.com/u/157789110?v=4&amp;s=80" width="48" height="48" alt=""><br>@vlmbuyd</a> | [`yuwol`](solutions/yuwol/) |
+| Eastar-DS | <a href="https://github.com/Eastar-DS"><img src="https://avatars.githubusercontent.com/u/72285245?v=4&amp;s=80" width="48" height="48" alt=""><br>@Eastar-DS</a> | [`eastar-ds`](solutions/eastar-ds/) |
+| 박건규 | <a href="https://github.com/geongyu09"><img src="https://avatars.githubusercontent.com/u/67491015?v=4&amp;s=80" width="48" height="48" alt=""><br>@geongyu09</a> | [`geongyu09`](solutions/geongyu09/) |
 
 새 구성원은 첫 PR에서 위 표에 자기 이름, GitHub 계정, 풀이 폴더에 쓸 영문 이름을 추가합니다.
 
