@@ -4,15 +4,19 @@
 
 JavaScript로 알고리즘 문제를 풀며 코딩 테스트를 준비합니다. 풀이 노트에 막혔던 부분과 풀이 방법을 고른 이유를 기록하고, PR에서 서로의 코드와 노트를 읽고 질문합니다.
 
-## 스터디 구성원
+## 👥 스터디 구성원
 
-| 이름 | GitHub | 풀이 폴더 |
-| --- | --- | --- |
-| 유월 | <a href="https://github.com/vlmbuyd"><img src="https://avatars.githubusercontent.com/u/157789110?v=4&amp;s=80" width="48" height="48" alt=""><br>@vlmbuyd</a> | [`sixmonth`](sixmonth/) |
-| Eastar-DS | <a href="https://github.com/Eastar-DS"><img src="https://avatars.githubusercontent.com/u/72285245?v=4&amp;s=80" width="48" height="48" alt=""><br>@Eastar-DS</a> | [`eastar`](eastar/) |
-| 박건규 | <a href="https://github.com/geongyu09"><img src="https://avatars.githubusercontent.com/u/67491015?v=4&amp;s=80" width="48" height="48" alt=""><br>@geongyu09</a> | [`donut`](donut/) |
+| | | |
+| :---: | :---: | :---: |
+| <a href="https://github.com/vlmbuyd"><img src="https://avatars.githubusercontent.com/u/157789110?v=4&amp;s=160" width="80" height="80" alt=""><br><sub>유월</sub></a> | <a href="https://github.com/Eastar-DS"><img src="https://avatars.githubusercontent.com/u/72285245?v=4&amp;s=160" width="80" height="80" alt=""><br><sub>이스타</sub></a> | <a href="https://github.com/geongyu09"><img src="https://avatars.githubusercontent.com/u/67491015?v=4&amp;s=160" width="80" height="80" alt=""><br><sub>도넛</sub></a> |
 
-새 구성원은 첫 PR에서 위 표에 자기 이름, GitHub 계정, 풀이 폴더에 쓸 영문 이름을 추가합니다.
+<!-- GitHub 계정별 풀이 폴더
+vlmbuyd = sixmonth
+Eastar-DS = eastar
+geongyu09 = donut
+-->
+
+새 구성원은 첫 PR에서 위 표에 프로필을 추가하고, README 원본의 구성원 표 아래에 GitHub 계정과 풀이 폴더를 등록합니다.
 
 ## 폴더 구조
 
