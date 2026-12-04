@@ -43,5 +43,3 @@ Claude Code에서 저장소를 열고 `/submit`을 입력합니다. Codex에서�
 번호만 보내면 프로그래머스로 조회합니다. 링크나 `BOJ 1000`도 사용할 수 있습니다. 코드만 보내면 빠진 정보를 묻고, 문제만 보내면 AI가 풀이와 노트를 작성합니다.
 
 풀이를 검증한 뒤 공용 `main`으로 PR을 엽니다. 개인 포크에서도 제출할 수 있습니다. 직접 제출할 때는 PR 하나에 풀이 하나를 담고 노트를 링크합니다. [제출 스킬](.agents/skills/submit/SKILL.md), [PR 양식](.github/pull_request_template.md)
-
-구성과 제출 방식은 [알고있따 스터디 저장소](https://github.com/woowacourse-study/2026-fe-algorithm-study)를 참고했습니다.
