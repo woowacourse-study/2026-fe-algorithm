@@ -126,7 +126,7 @@ class ProblemPage(HTMLParser):
                 self.section = None
 
 
-def read_problem(reference):
+def read_problem(reference, *, metadata_only=False):
     result = subprocess.run(
         ["curl", "-q", "--fail", "--silent", "--show-error", "--max-time", "15",
          "--max-filesize", "2000000", "--proto", "=https", reference["url"]],
@@ -137,6 +137,8 @@ def read_problem(reference):
     page = ProblemPage(reference["platform"], reference["id"])
     page.feed(result.stdout)
     page.close()
+    if metadata_only and page.sections.get("title"):
+        return {"title": page.sections["title"]}
     if not all(page.sections.get(key) for key in ("title", "statement")):
         raise ValueError("페이지에서 문제 제목과 설명을 확인하지 못했습니다.")
     return page.sections
@@ -144,16 +146,20 @@ def read_problem(reference):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", help="문제 주소 또는 플랫폼 약어(pgs, boj)")
+    parser.add_argument("source", help="문제 주소, 프로그래머스 번호 또는 플랫폼 약어(pgs, boj)")
     parser.add_argument("number", nargs="?", help="플랫폼 약어와 함께 입력할 공식 문제 번호")
     parser.add_argument("--title", help="이미 확인한 공식 제목으로 조회 없이 폴더 이름 계산")
+    parser.add_argument("--metadata", action="store_true", help="문제 본문과 예제를 출력하지 않음")
     args = parser.parse_args()
     url = args.source
-    if args.number is not None:
-        template = NUMBER_URLS.get(args.source.lower())
-        if template is None or not re.fullmatch(r"[1-9][0-9]*", args.number):
+    platform, number = args.source.lower(), args.number
+    if number is None and re.fullmatch(r"[1-9][0-9]*", args.source):
+        platform, number = "pgs", args.source
+    if number is not None:
+        template = NUMBER_URLS.get(platform)
+        if template is None or not re.fullmatch(r"[1-9][0-9]*", number):
             parser.error("문제 주소 또는 플랫폼 약어(pgs, boj)와 문제 번호를 입력해 주세요.")
-        url = template.format(number=args.number)
+        url = template.format(number=number)
 
     try:
         reference = problem_reference(url)
@@ -164,7 +170,7 @@ def main():
         problem = {**reference, "title": args.title.strip()}
     else:
         try:
-            problem = {**reference, **read_problem(reference)}
+            problem = {**reference, **read_problem(reference, metadata_only=args.metadata)}
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             message = getattr(error, "stderr", None) or str(error)
             print(json.dumps({**reference, "error": message.strip()}, ensure_ascii=False))
