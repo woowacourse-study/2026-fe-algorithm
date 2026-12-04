@@ -181,7 +181,7 @@ def main():
     except ValueError as error:
         parser.error(str(error))
 
-    print(json.dumps(problem, ensure_ascii=False, indent=2))
+    print(json.dumps(problem, ensure_ascii=False, separators=(",", ":")))
     return 0
 
 
